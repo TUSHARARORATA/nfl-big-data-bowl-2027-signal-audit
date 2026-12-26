@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+notes/01-competition-facts.md
+notes/02-scorecard.md
+notebook/flat.py
+*.csv
+*.zip
+*.parquet
+.env*
+.DS_Store
