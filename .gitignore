@@ -8,3 +8,4 @@ notebook/flat.py
 *.parquet
 .env*
 .DS_Store
+data_local/

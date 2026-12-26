@@ -4,7 +4,7 @@ NFL Big Data Bowl 2027 (Kaggle) — Open Track entry.
 
 **Question.** Which NFL Combine sensor-tracking traits are (1) stable at the Combine, (2) show up as the *same* trait in NFL game tracking, and (3) relate to outcomes teams care about?
 
-**Answer.** Only **top speed** passes all three checks. Change-of-direction traits (deceleration into a cut, speed kept through it, re-acceleration, turn sharpness) are mostly unstable across Combine reps and do not carry over to NFL routes. For pass rushers, body weight explains most of the pressure-rate signal; first-step burst adds about two points of R².
+**Answer.** Only **top speed** passes all three checks. Change-of-direction traits (deceleration into a cut, speed kept through it, re-acceleration, turn sharpness) are mostly unstable across Combine reps and do not carry over to NFL routes. For pass rushers, body weight explains most of the pressure-rate signal; first-step burst adds about two points of R². Cornerbacks and safeties are highly consistent movers in games (in-game reliability 0.74–0.88), yet Combine DB drills do not predict how they move — the measuring stick, not the trait, is the problem.
 
 - Kaggle writeup: https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/writeups/does-it-travel-a-combine-to-sunday-signal-audit
 - Kaggle notebook: https://www.kaggle.com/code/tushararora10/does-it-travel-combine-to-sunday-signal-audit

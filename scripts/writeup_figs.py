@@ -102,3 +102,52 @@ for i, l in enumerate(labels):
 fig.text(.05, .07, "Stable? Transfers to games? Matters? Only 1 of 6 sensor traits passes.", color="#F0E442", fontsize=9)
 fig.savefig(OUT / "card.png", facecolor=fig.get_facecolor()); plt.close(fig)
 print("ok", sorted(p.name for p in OUT.iterdir()))
+
+# ---------- Fig 2 (v2): per-player scatter + within-group r ----------
+PAIRS = Path(__file__).resolve().parent.parent / "data_local" / "pairs.txt"   # printed by notebook section 4c
+if PAIRS.exists():
+    rows = [r.split(",") for r in PAIRS.read_text().strip().split(";")]
+    order = ["WR", "TE", "DB", "DL/EDGE", "OL"]
+    colr = dict(zip(order, [OK["blue"], OK["sky"], OK["orange"], OK["verm"], OK["green"]]))
+    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(11, 4.8), dpi=150, gridspec_kw={"width_ratios": [1.5, 1]})
+    for g in order:
+        d = np.array([[float(a), float(b)] for k, a, b in rows if k == g])
+        ax.scatter(d[:, 0], d[:, 1], s=18, alpha=.75, color=colr[g], label=f"{g} (n={len(d)})", edgecolor="none")
+        m, c = np.polyfit(d[:, 0], d[:, 1], 1); xs = np.linspace(d[:, 0].min(), d[:, 0].max(), 10)
+        ax.plot(xs, m * xs + c, color=colr[g], lw=1.6)
+    ax.set_xlabel("Combine 40-yd peak speed from sensor tracking (yd/s)")
+    ax.set_ylabel("In-game top speed, 95th pct of plays (yd/s)")
+    ax.set_title("Each dot is one rookie: Combine speed shows up on Sundays", loc="left", fontsize=12)
+    ax.legend(frameon=False, fontsize=8, loc="upper left")
+    y = np.arange(len(order))[::-1]; w = .36
+    ax2.barh(y + w/2, trk, w, color=OK["blue"], label="Sensor top speed")
+    ax2.barh(y - w/2, sw, w, color=OK["grey"], label="Stopwatch 40")
+    for yi, a, b in zip(y, trk, sw):
+        ax2.text(a + .01, yi + w/2, f"{a:.2f}", va="center", fontsize=9); ax2.text(b + .01, yi - w/2, f"{b:.2f}", va="center", fontsize=9, color="#555")
+    ax2.set_yticks(y, order); ax2.set_xlim(0, .8); ax2.set_xlabel("Within-group r with in-game top speed")
+    ax2.set_title("Sensor ≈ stopwatch", loc="left", fontsize=12); ax2.legend(frameon=False, fontsize=8, loc="lower right")
+    fig.text(0.01, 0.01, "Rookies 2023-25 with 50+ game plays (n = 373). Lines = within-group fit. Pooled r = 0.89 mostly reflects position mix.",
+             fontsize=9, color="#555")
+    fig.tight_layout(rect=(0, 0.04, 1, 1)); fig.savefig(OUT / "fig2_top_speed.png"); plt.close(fig)
+
+# ---------- Fig 5: DBs — consistent in games, not predicted by Combine drills ----------
+dbt = ["Top speed", "Burst", "Break decel", "Speed kept", "Re-accel", "Turn sharpness"]
+comb_rel = [.70, .41, .60, .53, .39, .45]          # DB-drill split-half reliability (top speed: DB drills)
+game_rel = [.88, .87, .74, .80, .77, .49]          # in-game split-half reliability, 23,259 DB snaps
+transfer = [.36, .13, .00, .04, .14, .11]          # Combine -> same trait in games
+t_ci = [(.13, .55), (-.08, .32), (-.18, .18), (-.18, .27), (-.07, .34), (-.11, .31)]
+fig, ax = plt.subplots(figsize=(10, 4.9), dpi=150)
+x = np.arange(len(dbt)); w = .26
+ax.bar(x - w, comb_rel, w, color=OK["sky"], label="Stable at the Combine (DB drills)")
+ax.bar(x, game_rel, w, color=OK["green"], label="Stable in NFL games")
+ax.bar(x + w, transfer, w, color=OK["orange"], label="Combine → games (r, 95% CI)")
+for i, (lo, hi) in enumerate(t_ci):
+    ax.plot([x[i] + w, x[i] + w], [lo, hi], color="black", lw=1.2)
+ax.axhline(0, color="black", lw=.8); ax.set_xticks(x, dbt); ax.set_ylim(-.25, 1.0)
+ax.set_ylabel("Split-half reliability  /  correlation")
+ax.set_title("Cornerbacks and safeties move consistently in games, but Combine drills don't predict how", loc="left", fontsize=12)
+ax.legend(frameon=False, fontsize=9, loc="upper right", ncol=3, bbox_to_anchor=(1, 1.0))
+fig.text(0.01, 0.01, "113 rookie DBs, 23,259 coverage snaps (snap to throw), same move_traits() code. Top-speed transfer uses the 40-yd dash (n = 77); drill traits n = 93.",
+         fontsize=9, color="#555")
+fig.tight_layout(rect=(0, 0.04, 1, 0.97)); fig.savefig(OUT / "fig5_db.png"); plt.close(fig)
+print("v2 figs ok")

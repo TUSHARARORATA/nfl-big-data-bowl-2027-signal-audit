@@ -39,14 +39,7 @@ A trait is worth a scout's attention only if it passes all three. The result is 
 ![Figure 1](writeup_figs/fig1_reliability.png)
 *Figure 1: split-half reliability of each sensor trait, by drill family.*
 
-Top speed is the only trait that is stable everywhere:
-
-| Drill family | Top-speed reliability |
-|---|---|
-| 40-yard dash | **0.99** |
-| DL drills | 0.92 |
-| OL drills | 0.79 |
-| DB drills | 0.70 |
+Top speed is the only trait that is stable everywhere: 0.99 in the 40-yard dash, 0.92 in DL drills, 0.79 in OL drills and 0.70 in DB drills.
 
 The change-of-direction traits are a different story:
 
@@ -74,22 +67,27 @@ For rookie WRs we ran each trait through the Stable → Transfers → Valuable c
 
 Only top speed transfers. The agility traits measured in route drills do not predict how the same receiver cuts in NFL games. No Combine trait predicts SOE directly (all |r| < 0.1). Body weight does (−0.31).
 
-**Does sensor tracking beat the stopwatch?** For top speed, the answer is mostly no. Within each position group, tracking-based top speed predicts in-game top speed about as well as the official 40 time does:
-
-| Position group | Sensor tracking r | Stopwatch 40 r |
-|---|---|---|
-| WR | 0.53 | 0.50 |
-| TE | 0.52 | 0.52 |
-| DB | 0.26 | 0.32 |
-| DL/EDGE | 0.63 | 0.67 |
-| OL | 0.22 | 0.17 |
-
-Pooled across positions the r is 0.89, but that mostly shows that linemen are slower than receivers. Within a position, the signal is real but modest.
+**Does sensor tracking beat the stopwatch?** For top speed, the answer is mostly no. Within each position group, tracking-based top speed predicts in-game top speed about as well as the official 40 time does (WR 0.53 vs 0.50, DL/EDGE 0.63 vs 0.67, DB 0.26 vs 0.32).
 
 ![Figure 3](writeup_figs/fig2_top_speed.png)
-*Figure 3: within-position r with in-game top speed, sensor tracking vs stopwatch.*
+*Figure 3: every rookie with 50+ game plays (n = 373). Left: Combine sensor top speed vs in-game top speed, with a fit line per position. Right: within-position r, sensor vs stopwatch.*
 
-## 5. Finding 3: in the trenches, weight explains most of it, and burst adds a little
+Pooled across positions the r is 0.89, but that mostly shows that linemen are slower than receivers. Within a position, the signal is real but modest, and it is weakest for DBs (0.26) and OL (0.22).
+
+## 5. Finding 3: cornerbacks and safeties are consistent movers, but the Combine misses it
+
+We ran the same checks for rookie DBs on **23,259 coverage snaps** (113 players, snap to throw, same code).
+
+![Figure 4](writeup_figs/fig5_db.png)
+*Figure 4: for each DB trait, reliability at the Combine, reliability in NFL games, and Combine → game transfer (95% CI).*
+
+- **In games, DB movement is a strong, stable signature.** Split-half reliability is 0.88 for top speed, 0.87 for burst, 0.80 for speed kept through a cut, 0.77 for re-acceleration and 0.74 for deceleration.
+- **The Combine does not capture it.** Only top speed transfers (r 0.36 [0.13, 0.55], n = 77). Every DB-drill agility trait has r ≤ 0.14, and every CI includes zero (n = 93).
+- **Value.** The data has no pass-breakup or interception column, so the only DB outcome is tackle rate (reliability 0.30). In-game top speed (r 0.29 [0.14, 0.45]) and burst (0.29 [0.09, 0.46]) go with more tackles, but Combine burst does not predict in-game burst.
+
+**Football meaning:** a corner's change of direction is a real, repeatable skill on Sundays. The problem is the measuring stick, not the trait: two reps of a scripted DB drill cannot see what roughly 200 coverage snaps per player can.
+
+## 6. Finding 4: in the trenches, weight explains most of it, and burst adds a little
 
 At first sight, DL/EDGE get-off (in-game reliability 0.94) correlates strongly with many Combine traits. The catch is that weight correlates +0.75 with get-off, so lighter edge rushers simply look "quicker". Once we control for **weight and interior (DT/NT) role**, a few modest signals remain for **pressure rate**:
 
@@ -99,27 +97,18 @@ At first sight, DL/EDGE get-off (in-game reliability 0.94) correlates strongly w
 | DL-drill top speed | 0.21 [0.02, 0.40] |
 | 10-yard split (stopwatch) | 0.19 |
 
-Cross-validated R² for pressure rate (n = 76):
-
-| Model | CV R² |
-|---|---|
-| Weight + role | 0.138 |
-| + 10-yard split | 0.154 |
-| + tracking burst | 0.158 |
-| + both | 0.148 |
-
-![Figure 4](writeup_figs/fig4_pass_rush.png)
-*Figure 4: cross-validated R² for DL/EDGE pressure rate.*
+![Figure 5](writeup_figs/fig4_pass_rush.png)
+*Figure 5: cross-validated R² for DL/EDGE pressure rate (n = 76): weight + role 0.138, + 10-yard split 0.154, + sensor burst 0.158, + both 0.148.*
 
 Tracking burst adds about **two points of R²**, about the same as the stopwatch split, and adding both does not help. For OL, only weight relates to pressure allowed (reliability 0.48). For yards after catch, no Combine trait links to YAC over expected.
 
-## 6. The Signal Audit at a glance
+## 7. The Signal Audit at a glance
 
-Taken together (Figures 1-3), top speed is the only trait that is stable, transfers and has value. Every change-of-direction trait fails at least two of the three checks for receivers.
+Taken together (Figures 1-4), top speed is the only trait that is stable, transfers and has value. Every change-of-direction trait fails at least two of the three checks for receivers, and for DBs every one fails the transfer check.
 
-## 7. How a team would use this
+## 8. How a team would use this
 
-The notebook writes `cheat_sheet.csv` from the three checks; the burst row adds our reading of the pass-rush models in Section 5:
+The notebook writes `cheat_sheet.csv` from the three checks; the burst row adds our reading of the pass-rush models in Section 6:
 
 | Trait | Verdict |
 |---|---|
@@ -131,18 +120,19 @@ In practice:
 
 - **Re-rank boards on weight-adjusted speed, not agility splits.** A receiver with a great cone-drill turn but ordinary top speed is not a separation bet.
 - **Ask for more reps.** Reliability rises with attempts (Spearman–Brown). A third rep of the agility drills would give clubs a trait they can measure, not a guess.
-- **Judge agility in games instead.** In-game SOE is stable (split-half 0.60), so a rookie's own early routes tell you more than his Combine cuts.
+- **Judge agility in games instead.** In-game SOE is stable (split-half 0.60), and DB movement traits reach 0.74–0.88 in games, so a rookie's own early snaps tell you more than his Combine cuts.
 
-## 8. Limits
+## 9. Limits
 
 - Samples are small: about 75 WRs and 76 DL/EDGE with both Combine and game data.
 - Only rookies, and only those who played enough snaps (selection bias).
-- SOE uses separation at the throw, with no full defender path.
+- SOE uses separation at the throw, with no full defender path. DB value relies on tackle rate, because the data has no pass-breakup column.
 - The 3-cone has sensor data for only 24 WRs, so the WR agility tests rely on route drills.
 
 These are the reasons to treat "does not transfer" as "no evidence that it transfers at this sample size". We still give every estimate with its CI, so a club can see the uncertainty and judge it.
 
 ## Appendix
 
-- Public notebook: *Does It Travel? A Combine-to-Sunday Signal Audit* (attached). It runs end to end in about 2 minutes on Kaggle.
+- Public notebook: *Does It Travel? A Combine-to-Sunday Signal Audit* (attached). It runs end to end in a few minutes on Kaggle.
+- Code and figure scripts: https://github.com/TUSHARARORATA/nfl-big-data-bowl-2027-signal-audit
 - Palette: Okabe-Ito, colour-blind safe.
