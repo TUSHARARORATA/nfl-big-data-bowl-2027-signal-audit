@@ -1,0 +1,221 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Does It Travel? NFL Combine-to-Sunday signal audit</title><meta name="description" content="Which NFL Combine sensor traits show up in real games? Only top speed passes all three checks.">
+<link rel="icon" href="data:,"><meta property="og:image" content="https://tushararorata.github.io/nfl-big-data-bowl-2027-signal-audit/writeup_figs/card.png">
+<style>:root{color-scheme:light}body{margin:0;font:17px/1.65 system-ui,sans-serif;color:#1a2433;background:#fff}header{background:#0b2545;color:#fff;padding:56px 20px 44px}header>div,main{max-width:820px;margin:auto}h1{font-size:clamp(34px,7vw,56px);line-height:1.1;margin:0 0 12px}header p{font-size:20px;margin:0 0 22px;color:#d5e3f5}nav{display:flex;flex-wrap:wrap;gap:10px}nav a{color:#0b2545;background:#fff;padding:9px 16px;border-radius:8px;text-decoration:none;font-weight:600}nav a:focus-visible,main a:focus-visible{outline:3px solid #f0a202;outline-offset:2px}main{padding:28px 20px 80px}h2{margin:44px 0 10px;line-height:1.25}img{max-width:100%;height:auto}.t{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid #d8dfe8}blockquote{margin:0;padding:2px 18px;border-left:4px solid #0072b2;background:#f3f7fb}code{background:#eef2f6;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}a{color:#005a8e}main a{overflow-wrap:anywhere}</style></head><body>
+<header><div><h1>Does it travel?</h1><p>I checked which NFL Combine sensor traits show up in real games. Only top speed passes all three checks.</p>
+<nav><a href="https://youtu.be/PFzO70-RZnY">Watch the 90-second video</a><a href="https://www.kaggle.com/code/tushararora10/does-it-travel-combine-to-sunday-signal-audit">Kaggle notebook</a><a href="https://github.com/TUSHARARORATA/nfl-big-data-bowl-2027-signal-audit">Code</a></nav></div></header>
+<main><blockquote>
+<p>Every number below comes from the Kaggle notebook, <em>Does It Travel? A Combine-to-Sunday Signal Audit</em>.</p>
+</blockquote>
+<h2>1. What scouts really need to know</h2>
+<p>Every Combine sensor number tells you how a player moved in shorts on a fast indoor track. A front office needs to know something else: <strong>will that movement show up in pads, on Sundays, and does it matter when it does?</strong></p>
+<p>We answer this one trait at a time. We compute the <strong>same movement trait with the same code</strong> twice for each rookie: once from his 10 Hz Combine drill tracking, and once from his 2023–25 NFL game tracking. Then every trait has to pass three checks, in order:</p>
+<ol>
+<li>
+<p><strong>Stable.</strong> Does the Combine reading repeat when the player runs the drill again? (split-half reliability)</p>
+</li>
+<li>
+<p><strong>Transfers.</strong> Does the Combine reading predict the <em>same</em> trait in NFL games? (Combine → game correlation)</p>
+</li>
+<li>
+<p><strong>Valuable.</strong> Does the in-game trait go with an outcome teams pay for? (separation over expected, pressure rate)</p>
+</li>
+</ol>
+<p>A trait is worth a scout's attention only if it passes all three. The result is a short, honest cheat sheet: <strong>one trait to use, one to use with care, and a list to stop leaning on.</strong></p>
+<h2>2. Data and method</h2>
+<ul>
+<li><strong>Players.</strong> 510 rookies from the 2023–25 classes who have Combine tracking. Their regular-season player-play tracking links to the Combine through <code>nfl_id</code>.</li>
+<li>
+<p><strong>One shared movement function</strong> (<code>move_traits</code>), run on Combine drills and on NFL plays alike, measures six things:</p>
+<ul>
+<li><strong>top speed</strong>: peak speed</li>
+<li><strong>burst</strong>: speed gained in the first second</li>
+<li><strong>break decel</strong>: hardest slowdown going into a cut</li>
+<li><strong>speed kept</strong>: share of speed kept through the cut</li>
+<li><strong>re-accel</strong>: speed regained in the second after the cut</li>
+<li><strong>turn sharpness</strong>: the largest change of direction</li>
+</ul>
+</li>
+<li>
+<p><strong>Drill effects removed.</strong> Each attempt is compared with the mean for its drill, so a player who ran a harder drill is not penalised.</p>
+</li>
+<li>
+<p><strong>Reliability</strong> uses a split-half Spearman–Brown estimate within each drill family.</p>
+</li>
+<li>
+<p><strong>Separation over expected (SOE).</strong> For each rookie WR route with recorded separation at the throw, a gradient-boosted model predicts separation from:</p>
+<ul>
+<li>route, coverage, cushion and alignment</li>
+<li>formation, down and distance, and time to throw</li>
+</ul>
+<p>The model is fit with player-grouped out-of-fold predictions, so a player never predicts himself (out-of-fold R² 0.305). SOE is actual minus expected separation, averaged per player. Its split-half reliability on breaking routes is <strong>0.60</strong>, so it is a real player skill.</p>
+</li>
+<li>
+<p><strong>Pass rush.</strong> We use get-off and pressure rate for DL/EDGE, and pressure allowed for OL. Pressure rate's split-half reliability is 0.58.</p>
+</li>
+<li><strong>Uncertainty.</strong> All correlations carry bootstrap 95% CIs. The pass-rush models are compared with 5-fold cross-validation repeated 20 times.</li>
+</ul>
+<h2>3. Finding 1: most Combine agility readings are not stable traits</h2>
+<p><img alt="Heatmap: split-half reliability of six traits in five drill families; top speed is highest in most" loading="lazy" src="writeup_figs/fig1_reliability.png" />
+<em>Figure 1: split-half reliability of each sensor trait, by drill family.</em></p>
+<p>Top speed is the only trait that is stable everywhere: 0.99 in the 40-yard dash, 0.92 in DL drills, 0.79 in OL drills and 0.70 in DB drills.</p>
+<p>The change-of-direction traits are a different story:</p>
+<ul>
+<li><strong>Speed kept through a cut</strong> reaches 0.53 in DB drills and is about zero or negative for every other drill family.</li>
+<li>
+<p><strong>Turn sharpness</strong> and <strong>re-acceleration</strong> never reach 0.5.</p>
+</li>
+<li>
+<p><strong>Burst</strong> is fairly stable in WR route drills (0.71) but weak in DL drills (0.17).</p>
+</li>
+</ul>
+<p><strong>Football meaning:</strong> when a scout watches a prospect "sink his hips" in one cone drill, the sensor says the same player could look very different on his next rep. With two attempts per drill, most agility readings describe the attempt more than the athlete.</p>
+<h2>4. Finding 2: top speed travels, and change of direction does not</h2>
+<p>For rookie WRs we ran each trait through the Stable → Transfers → Valuable chain. We measured in-game traits on <strong>36,614 routes</strong>, from the snap to the throw.</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>WR trait</th>
+<th>Combine → same trait in games (r, 95% CI)</th>
+<th>In-game trait → SOE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Top speed</td>
+<td><strong>0.53 [0.38, 0.67]</strong>, n = 75</td>
+<td><strong>0.15</strong></td>
+</tr>
+<tr>
+<td>Burst</td>
+<td>−0.07</td>
+<td>≈ 0</td>
+</tr>
+<tr>
+<td>Break decel</td>
+<td>0.07</td>
+<td>≈ 0</td>
+</tr>
+<tr>
+<td>Speed kept</td>
+<td>−0.11</td>
+<td>≈ 0</td>
+</tr>
+<tr>
+<td>Re-accel</td>
+<td>−0.24 [−0.46, 0.01]</td>
+<td>≈ 0</td>
+</tr>
+<tr>
+<td>Turn sharpness</td>
+<td>0.01</td>
+<td>≈ 0</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="Bars: only top speed, 0.53, transfers for wide receivers" loading="lazy" src="writeup_figs/fig3_wr_transfer.png" />
+<em>Figure 2: each WR trait, Combine vs the same trait in NFL routes.</em></p>
+<p>Only top speed transfers. The agility traits measured in route drills do not predict how the same receiver cuts in NFL games. No Combine trait predicts SOE directly (all |r| &lt; 0.1). Body weight does (−0.31).</p>
+<p><strong>Does sensor tracking beat the stopwatch?</strong> For top speed, the answer is mostly no. Within each position group, tracking-based top speed predicts in-game top speed about as well as the official 40 time does (WR 0.53 vs 0.50, DL/EDGE 0.63 vs 0.67, DB 0.26 vs 0.32).</p>
+<p><img alt="Scatter of Combine speed against game speed by position, and bars comparing sensor and stopwatch" loading="lazy" src="writeup_figs/fig2_top_speed.png" />
+<em>Figure 3: every rookie with 50+ game plays (n = 373). Left: Combine sensor top speed vs in-game top speed, with a fit line per position. Right: within-position r, sensor vs stopwatch.</em></p>
+<p>Pooled across positions the r is 0.89, but that mostly shows that linemen are slower than receivers. Within a position, the signal is real but modest, and it is weakest for DBs (0.26) and OL (0.22).</p>
+<h2>5. Finding 3: cornerbacks and safeties are consistent movers, but the Combine misses it</h2>
+<p>We ran the same checks for rookie DBs on <strong>23,259 coverage snaps</strong> (113 players, snap to throw, same code).</p>
+<p><img alt="Bars: defensive back traits are reliable in games but Combine readings transfer weakly" loading="lazy" src="writeup_figs/fig5_db.png" />
+<em>Figure 4: for each DB trait, reliability at the Combine, reliability in NFL games, and Combine → game transfer (95% CI).</em></p>
+<ul>
+<li><strong>In games, DB movement is a strong, stable signature.</strong> Split-half reliability is 0.88 for top speed, 0.87 for burst, 0.80 for speed kept through a cut, 0.77 for re-acceleration and 0.74 for deceleration.</li>
+<li>
+<p><strong>The Combine does not capture it.</strong> Only top speed transfers (r 0.36 [0.13, 0.55], n = 77). Every DB-drill agility trait has r ≤ 0.14, and every CI includes zero (n = 93).</p>
+</li>
+<li>
+<p><strong>Value.</strong> The data has no pass-breakup or interception column, so the only DB outcome is tackle rate (reliability 0.30). In-game top speed (r 0.29 [0.14, 0.45]) and burst (0.29 [0.09, 0.46]) go with more tackles, but Combine burst does not predict in-game burst.</p>
+</li>
+</ul>
+<p><strong>Football meaning:</strong> a corner's change of direction is a real, repeatable skill on Sundays. The problem is the measuring stick, not the trait: two reps of a scripted DB drill cannot see what roughly 200 coverage snaps per player can.</p>
+<h2>6. Finding 4: in the trenches, weight explains most of it, and burst adds a little</h2>
+<p>At first sight, DL/EDGE get-off (in-game reliability 0.94) correlates strongly with many Combine traits. The catch is that weight correlates +0.75 with get-off, so lighter edge rushers simply look "quicker". Once we control for <strong>weight and interior (DT/NT) role</strong>, a few modest signals remain for <strong>pressure rate</strong>:</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Combine trait</th>
+<th>Partial r with pressure rate (controls: weight, role)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>40-yard burst (tracking)</td>
+<td>0.25 [−0.01, 0.49]</td>
+</tr>
+<tr>
+<td>DL-drill top speed</td>
+<td>0.21 [0.02, 0.40]</td>
+</tr>
+<tr>
+<td>10-yard split (stopwatch)</td>
+<td>0.19</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="Bars: cross-validated R squared 0.138, 0.154, 0.158 and 0.148" loading="lazy" src="writeup_figs/fig4_pass_rush.png" />
+<em>Figure 5: cross-validated R² for DL/EDGE pressure rate (n = 76): weight + role 0.138, + 10-yard split 0.154, + sensor burst 0.158, + both 0.148.</em></p>
+<p>Tracking burst adds about <strong>two points of R²</strong>, about the same as the stopwatch split, and adding both does not help. For OL, only weight relates to pressure allowed (reliability 0.48). For yards after catch, no Combine trait links to YAC over expected.</p>
+<h2>7. The Signal Audit at a glance</h2>
+<p>Taken together (Figures 1-4), top speed is the only trait that is stable, transfers and has value. Every change-of-direction trait fails at least two of the three checks for receivers, and for DBs every one fails the transfer check.</p>
+<h2>8. How a team would use this</h2>
+<p>The notebook writes <code>cheat_sheet.csv</code> from the three checks; the burst row adds our reading of the pass-rush models in Section 6:</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Trait</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Top speed (any drill)</td>
+<td><strong>Use it.</strong> Stable, transfers, and has modest value for WR separation.</td>
+</tr>
+<tr>
+<td>First-step burst (DL/EDGE)</td>
+<td><strong>Use with care.</strong> It adds about 2 points of R² for pressure, but only after controlling for weight.</td>
+</tr>
+<tr>
+<td>Speed kept, turn sharpness, re-accel, break decel</td>
+<td><strong>Do not lean on it.</strong> Unstable at the Combine, and it does not transfer to games.</td>
+</tr>
+</tbody>
+</table></div>
+<p>In practice:</p>
+<ul>
+<li><strong>Re-rank boards on weight-adjusted speed, not agility splits.</strong> A receiver with a great cone-drill turn but ordinary top speed is not a separation bet.</li>
+<li>
+<p><strong>Ask for more reps.</strong> Reliability rises with attempts (Spearman–Brown). A third rep of the agility drills would give clubs a trait they can measure, not a guess.</p>
+</li>
+<li>
+<p><strong>Judge agility in games instead.</strong> In-game SOE is stable (split-half 0.60), and DB movement traits reach 0.74–0.88 in games, so a rookie's own early snaps tell you more than his Combine cuts.</p>
+</li>
+</ul>
+<h2>9. Limits</h2>
+<ul>
+<li>Samples are small: about 75 WRs and 76 DL/EDGE with both Combine and game data.</li>
+<li>
+<p>Only rookies, and only those who played enough snaps (selection bias).</p>
+</li>
+<li>
+<p>SOE uses separation at the throw, with no full defender path. DB value relies on tackle rate, because the data has no pass-breakup column.</p>
+</li>
+<li>The 3-cone has sensor data for only 24 WRs, so the WR agility tests rely on route drills.</li>
+</ul>
+<p>These are the reasons to treat "does not transfer" as "no evidence that it transfers at this sample size". We still give every estimate with its CI, so a club can see the uncertainty and judge it.</p>
+<h2>Appendix</h2>
+<ul>
+<li>Public notebook: <em>Does It Travel? A Combine-to-Sunday Signal Audit</em> . It runs end to end in a few minutes on Kaggle.</li>
+<li>
+<p>Code and figure scripts: https://github.com/TUSHARARORATA/nfl-big-data-bowl-2027-signal-audit</p>
+</li>
+<li>
+<p>Palette: Okabe-Ito, colour-blind safe.</p>
+</li>
+</ul><p><small>Tushar Arora, NFL Big Data Bowl 2027 entry. Data: NFL Big Data Bowl 2027 on Kaggle (CC BY-NC 4.0). Not affiliated with the NFL.</small></p></main></body></html>
